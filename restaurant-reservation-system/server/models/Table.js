@@ -20,15 +20,16 @@ const tableSchema = new mongoose.Schema(
 
     location: {
       type: String,
-      enum: ["Indoor", "Outdoor", "Private", "Window", "Rooftop"],
+      trim: true,
       default: "Indoor",
     },
 
     status: {
       type: String,
-      enum: ["Available", "Reserved", "Maintenance"],
+      enum: ["Available", "Reserved", "Occupied", "Maintenance"],
       default: "Available",
     },
+
   },
   {
     timestamps: true,

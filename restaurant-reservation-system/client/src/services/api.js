@@ -37,7 +37,11 @@ export const restaurantService = {
 };
 
 export const tableService = {
-  getAll: () => api.get("/tables"),
+  getAll: (params = {}) => api.get("/tables", { params }),
+  updateStatus: (id, status) => api.patch(`/tables/${id}/status`, { status }),
+  create: (data) => api.post("/tables", data),
+  update: (id, data) => api.put(`/tables/${id}`, data),
+  delete: (id) => api.delete(`/tables/${id}`),
 };
 
 export const reservationService = {

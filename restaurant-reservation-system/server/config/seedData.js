@@ -308,6 +308,8 @@ export const seedRestaurantsAndTables = async () => {
       { tableNumber: 4, capacity: 4, location: "Window", status: "Available" },
       { tableNumber: 5, capacity: 6, location: "Indoor", status: "Available" },
       { tableNumber: 6, capacity: 8, location: "Private", status: "Available" },
+      { tableNumber: 7, capacity: 2, location: "Bar Table", status: "Available" },
+      { tableNumber: 8, capacity: 4, location: "Bar Table", status: "Available" },
     ];
 
     let seededTablesCount = 0;
@@ -320,12 +322,26 @@ export const seedRestaurantsAndTables = async () => {
         }));
         await Table.insertMany(toInsert);
         seededTablesCount += toInsert.length;
+      } else {
+        // Ensure Bar tables exist for this restaurant
+        const hasBarTable = await Table.findOne({
+          restaurant: rest._id,
+          location: { $regex: "bar", $options: "i" },
+        });
+        if (!hasBarTable) {
+          await Table.insertMany([
+            { tableNumber: 7, capacity: 2, location: "Bar Table", status: "Available", restaurant: rest._id },
+            { tableNumber: 8, capacity: 4, location: "Bar Table", status: "Available", restaurant: rest._id },
+          ]);
+          seededTablesCount += 2;
+        }
       }
     }
 
     if (seededTablesCount > 0) {
       console.log(`✅ Seeded ${seededTablesCount} tables across restaurants.`);
     }
+
 
     // Ensure demo user exists for seamless one-click demo testing
     const demoUser = await User.findOne({ email: "guest@dineease.com" });
