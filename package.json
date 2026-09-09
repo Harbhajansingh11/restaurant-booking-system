@@ -1,0 +1,14 @@
+{
+  "name": "restaurant-booking-system",
+  "version": "1.0.0",
+  "description": "Full-stack DineEase Restaurant Table Reservation System",
+  "scripts": {
+    "client": "npm --prefix restaurant-reservation-system/client run dev",
+    "server": "npm --prefix restaurant-reservation-system/server run dev",
+    "build": "npm --prefix restaurant-reservation-system/client run build",
+    "start": "npm --prefix restaurant-reservation-system/server start"
+  },
+  "dependencies": {
+    "react-router-dom": "^7.18.1"
+  }
+}
