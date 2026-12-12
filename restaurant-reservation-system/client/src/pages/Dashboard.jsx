@@ -180,13 +180,23 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              to="/tables"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800 text-xs font-bold rounded-xl shadow-xs text-gray-800 dark:text-gray-200 transition"
-            >
-              <LayoutGrid className="w-4 h-4 text-red-500" />
-              <span>Browse All Tables</span>
-            </Link>
+            {user?.role === "admin" ? (
+              <Link
+                to="/tables"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800 text-xs font-bold rounded-xl shadow-xs text-gray-800 dark:text-gray-200 transition"
+              >
+                <LayoutGrid className="w-4 h-4 text-red-500" />
+                <span>Manage Tables (Admin)</span>
+              </Link>
+            ) : (
+              <Link
+                to="/reservations"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800 text-xs font-bold rounded-xl shadow-xs text-gray-800 dark:text-gray-200 transition"
+              >
+                <CalendarDays className="w-4 h-4 text-red-500" />
+                <span>My Bookings</span>
+              </Link>
+            )}
             <Link
               to="/"
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-xs transition"

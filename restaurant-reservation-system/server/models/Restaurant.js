@@ -38,7 +38,7 @@ const restaurantSchema = new mongoose.Schema(
     },
     city: {
       type: String,
-      default: "New Delhi",
+      default: "Kolkata",
     },
     address: {
       type: String,

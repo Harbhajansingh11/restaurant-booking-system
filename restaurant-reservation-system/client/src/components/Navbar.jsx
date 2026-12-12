@@ -17,7 +17,7 @@ import { useAuth } from "../context/AuthContext";
 export default function Navbar({
   searchQuery = "",
   setSearchQuery = () => {},
-  selectedCity = "New Delhi",
+  selectedCity = "Kolkata",
   setSelectedCity = () => {},
 }) {
   const navigate = useNavigate();
@@ -31,7 +31,19 @@ export default function Navbar({
   const cityMenuRef = useRef(null);
   const userMenuRef = useRef(null);
 
-  const cities = ["New Delhi", "Gurugram", "Bengaluru", "Mumbai", "Kolkata"];
+  const cities = [
+    "All Cities",
+    "Kolkata",
+    "New Delhi",
+    "Mumbai",
+    "Bengaluru",
+    "Hyderabad",
+    "Jaipur",
+    "Goa",
+    "Chennai",
+    "Chandigarh",
+    "Gurugram",
+  ];
 
   // Close menus when clicking anywhere outside
   useEffect(() => {
@@ -152,15 +164,6 @@ export default function Navbar({
 
           {/* Navigation Action Buttons & Theme Toggle */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick Tables Explorer Link */}
-            <Link
-              to="/tables"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50/60 dark:hover:bg-red-950/30 transition"
-            >
-              <LayoutGrid className="w-4 h-4 text-red-500" />
-              <span>Tables</span>
-            </Link>
-
             {/* Dark Mode Toggle */}
             <ThemeToggle />
 
@@ -208,14 +211,16 @@ export default function Navbar({
                         My Reservations
                       </Link>
 
-                      <Link
-                        to="/tables"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 transition"
-                      >
-                        <LayoutGrid className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                        Live Tables
-                      </Link>
+                      {user?.role === "admin" && (
+                        <Link
+                          to="/tables"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 transition"
+                        >
+                          <LayoutGrid className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                          Manage Tables (Admin)
+                        </Link>
+                      )}
 
                       <Link
                         to="/dashboard"
@@ -296,15 +301,6 @@ export default function Navbar({
               </button>
             )}
           </div>
-
-          {/* Mobile Tables Link */}
-          <Link
-            to="/tables"
-            className="p-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-red-600 dark:text-red-400 shrink-0"
-            title="Browse Tables"
-          >
-            <LayoutGrid className="w-4 h-4" />
-          </Link>
         </div>
       </div>
     </header>

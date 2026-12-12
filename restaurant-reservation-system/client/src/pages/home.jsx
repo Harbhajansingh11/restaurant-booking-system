@@ -15,14 +15,17 @@ import {
   CheckCircle,
   X,
   ChevronRight,
+  LayoutGrid,
+  MapPin,
 } from "lucide-react";
 
 export default function Home() {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState("New Delhi");
-  const [activeCategory, setActiveCategory] = useState("Dining Out");
+  const [selectedCity, setSelectedCity] = useState("Kolkata");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [selectedCollection, setSelectedCollection] = useState(null);
   const [filterRating, setFilterRating] = useState(false);
   const [filterVeg, setFilterVeg] = useState(false);
   const [filterSeats, setFilterSeats] = useState(false);
@@ -33,8 +36,10 @@ export default function Home() {
   const [detailRestaurant, setDetailRestaurant] = useState(null);
 
   const fetchRestaurants = useCallback(() => {
+    setLoading(true);
+    const cityParam = selectedCity === "All Cities" ? "All" : selectedCity;
     return restaurantService
-      .getAll({ city: selectedCity })
+      .getAll({ city: cityParam })
       .then((res) => {
         if (res.data?.restaurants) {
           setRestaurants(res.data.restaurants);
@@ -52,50 +57,127 @@ export default function Home() {
     fetchRestaurants();
   }, [fetchRestaurants]);
 
-  // Curated collections (Zomato style)
-  const collections = [
-    {
-      title: "Top Trending Spots",
-      subtitle: "Most reserved tables this week",
-      places: "6 Places",
-      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      title: "Romantic Rooftops",
-      subtitle: "Sunset views and candle-lit dinners",
-      places: "5 Places",
-      image: "https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      title: "Royal Biryani & Mughlai",
-      subtitle: "Authentic slow-cooked aromatic feasts",
-      places: "4 Places",
-      image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80",
-    },
-    {
-      title: "Artisanal Cafes & Roasteries",
-      subtitle: "Fresh brews and sourdough pastries",
-      places: "7 Places",
-      image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
-    },
-  ];
+  // Curated collections with intelligent matching across all cities and categories
+  const collections = useMemo(
+    () => [
+      {
+        id: "trending",
+        title: "Top Trending Spots",
+        subtitle: "Most reserved tables and crowd favorites this week",
+        image:
+          "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
+        matches: (r) =>
+          Boolean(
+            r.featured ||
+            (r.rating || 0) >= 4.6 ||
+            (r.reviewsCount || 0) >= 4000
+          ),
+      },
+      {
+        id: "rooftops",
+        title: "Romantic Rooftops & Scenic Dining",
+        subtitle: "Sunset views, outdoor cabanas, and candle-lit dining",
+        image:
+          "https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=800&q=80",
+        matches: (r) =>
+          Boolean(
+            r.category === "Nightlife" ||
+            r.category === "Fine Dining" ||
+            r.features?.some((f) =>
+              /rooftop|outdoor|sunset|cabana|view|garden|patio|balcony|courtyard|deck|terrace|beachfront|lake/i.test(
+                f
+              )
+            ) ||
+            /rooftop|sky|view|beach|wharf|cliff|bistro|bar|courtyard/i.test(
+              r.name
+            ) ||
+            /rooftop|sunset|lake|view|courtyard|beach|serenade|cocktail/i.test(
+              r.tagline
+            )
+          ),
+      },
+      {
+        id: "biryani",
+        title: "Royal Biryani & Mughlai",
+        subtitle: "Authentic slow-cooked aromatic feasts and royal thalis",
+        image:
+          "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80",
+        matches: (r) =>
+          Boolean(
+            r.cuisines?.some((c) =>
+              /biryani|mughlai|awadhi|hyderabadi|nizami|kebab|tandoori|north indian|punjabi|rajasthani|thali|bengali|chettinad/i.test(
+                c
+              )
+            ) ||
+            /biryani|kebabs|mughlai|tandoor|bawarchi|karim|bukhara|royal|dhaba|saffron/i.test(
+              r.name
+            ) ||
+            /biryani|dum|mughal|tandoor|awadhi|hyderabadi|thali|kebabs/i.test(
+              r.tagline
+            )
+          ),
+      },
+      {
+        id: "cafes",
+        title: "Artisanal Cafes & Roasteries",
+        subtitle: "Fresh brews, brunch spots, and sourdough bakeries",
+        image:
+          "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
+        matches: (r) =>
+          Boolean(
+            r.category === "Cafes" ||
+            r.cuisines?.some((c) =>
+              /cafe|bakery|coffee|desserts|breakfast|continental|italian|european/i.test(
+                c
+              )
+            ) ||
+            /cafe|roastery|bakery|tearoom|bistro|truffles|flurys|coffee/i.test(
+              r.name
+            ) ||
+            /coffee|croissant|breakfast|bakery|brew|pastry|brunch/i.test(
+              r.tagline
+            ) ||
+            r.features?.some((f) =>
+              /coffee|tea|pastr|breakfast|bakery|brunch/i.test(f)
+            )
+          ),
+      },
+    ],
+    []
+  );
+
+  const currentCollectionObj = collections.find(
+    (c) => c.id === selectedCollection
+  );
 
   // Client-side filtering & sorting
   const filteredRestaurants = useMemo(() => {
     return restaurants
       .filter((r) => {
-        // Category Filter
-        if (activeCategory !== "All" && r.category && r.category !== activeCategory) {
-          if (!searchQuery) return false;
+        // Curated Collection Filter
+        if (selectedCollection) {
+          const col = collections.find((c) => c.id === selectedCollection);
+          if (col && !col.matches(r)) {
+            return false;
+          }
         }
 
-        // Search Filter (Name, Cuisines, Location)
+        // Category Filter (only applies when not "All")
+        if (activeCategory !== "All" && r.category && r.category !== activeCategory) {
+          if (!selectedCollection) {
+            return false;
+          }
+        }
+
+        // Search Filter (Name, Cuisines, Location, Tagline, City)
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchesName = r.name?.toLowerCase().includes(q);
           const matchesLocation = r.location?.toLowerCase().includes(q);
+          const matchesCity = r.city?.toLowerCase().includes(q);
           const matchesCuisine = r.cuisines?.some((c) => c.toLowerCase().includes(q));
-          if (!matchesName && !matchesLocation && !matchesCuisine) {
+          const matchesTagline = r.tagline?.toLowerCase().includes(q);
+          if (!matchesName && !matchesLocation && !matchesCity && !matchesCuisine && !matchesTagline) {
             return false;
           }
         }
@@ -123,19 +205,26 @@ export default function Home() {
         if (sortBy === "costDesc") return (b.costForTwo || 0) - (a.costForTwo || 0);
         return 0;
       });
-  }, [restaurants, activeCategory, searchQuery, filterRating, filterVeg, filterSeats, sortBy]);
+  }, [
+    restaurants,
+    selectedCollection,
+    collections,
+    activeCategory,
+    searchQuery,
+    filterRating,
+    filterVeg,
+    filterSeats,
+    sortBy,
+  ]);
 
   const resetFilters = () => {
-    setActiveCategory("Dining Out");
+    setSelectedCollection(null);
     setSearchQuery("");
     setFilterRating(false);
     setFilterVeg(false);
     setFilterSeats(false);
     setSortBy("rating");
   };
-
-  const hasActiveFilters =
-    searchQuery || filterRating || filterVeg || filterSeats || sortBy !== "rating";
 
   return (
     <div className="min-h-screen bg-[#fcfcfd] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col transition-colors duration-200">
@@ -152,6 +241,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-8 overflow-x-auto scrollbar-none py-3">
             {[
+              { id: "All", label: "All Restaurants", icon: LayoutGrid },
               { id: "Dining Out", label: "Dining Out", icon: Utensils },
               { id: "Nightlife", label: "Nightlife & Bars", icon: Wine },
               { id: "Cafes", label: "Cafes & Roasteries", icon: Coffee },
@@ -165,6 +255,7 @@ export default function Home() {
                   type="button"
                   onClick={() => {
                     setActiveCategory(cat.id);
+                    setSelectedCollection(null);
                   }}
                   className={`flex items-center gap-3 pb-2 pt-1 border-b-2 font-bold text-sm tracking-tight transition cursor-pointer whitespace-nowrap ${
                     isActive
@@ -192,26 +283,52 @@ export default function Home() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         {/* Curated Collections Showcase */}
-        {!searchQuery && (
-          <section className="mb-10">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
-                  <Flame className="w-5 h-5 text-red-600 dark:text-red-500" />
-                  Curated Collections in {selectedCity}
-                </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  Explore handpicked restaurants, rooftops, and cafes for your next dining reservation
-                </p>
-              </div>
+        {activeCategory === "All" && (
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                <Flame className="w-5 h-5 text-red-600 dark:text-red-500" />
+                Curated Collections in {selectedCity === "All Cities" ? "All States & Cities" : selectedCity}
+              </h2>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Explore handpicked restaurants, rooftops, and cafes for your next dining reservation
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {collections.map((col, idx) => (
+            {selectedCollection && (
+              <button
+                type="button"
+                onClick={() => setSelectedCollection(null)}
+                className="text-xs font-bold text-red-600 dark:text-red-400 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                Clear collection
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {collections.map((col) => {
+              const count = restaurants.filter(col.matches).length;
+              const isSelected = selectedCollection === col.id;
+
+              return (
                 <div
-                  key={idx}
-                  onClick={() => setSearchQuery(col.title.split(" ")[0])}
-                  className="group relative h-48 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg dark:hover:shadow-black/60 transition-all duration-300 cursor-pointer"
+                  key={col.id}
+                  onClick={() => {
+                    if (isSelected) {
+                      setSelectedCollection(null);
+                    } else {
+                      setSelectedCollection(col.id);
+                      setActiveCategory("All");
+                    }
+                  }}
+                  className={`group relative h-48 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg dark:hover:shadow-black/60 transition-all duration-300 cursor-pointer ${
+                    isSelected
+                      ? "ring-4 ring-red-600 dark:ring-red-500 scale-[1.02] shadow-md shadow-red-500/20"
+                      : "hover:scale-[1.01]"
+                  }`}
                 >
                   <img
                     src={col.image}
@@ -219,6 +336,14 @@ export default function Home() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                  
+                  {isSelected && (
+                    <div className="absolute top-3 right-3 bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-md flex items-center gap-1">
+                      <CheckCircle className="w-3 h-3" />
+                      <span>Active</span>
+                    </div>
+                  )}
+
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white">
                     <h3 className="text-sm font-bold leading-tight group-hover:text-red-400 transition-colors">
                       {col.title}
@@ -227,13 +352,52 @@ export default function Home() {
                       {col.subtitle}
                     </p>
                     <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-300 mt-1">
-                      {col.places} <ChevronRight className="w-3 h-3" />
+                      {count} {count === 1 ? "Place" : "Places"} <ChevronRight className="w-3 h-3" />
                     </span>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </section>
+        )}
+
+        {/* Quick City Filter Bar when All Cities is selected */}
+        {selectedCity === "All Cities" && (
+          <div className="mb-8 p-4 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <MapPin className="w-3.5 h-3.5 text-red-500" />
+                <span>Quick Jump by State / City</span>
+              </div>
+              <span className="text-[11px] text-gray-400 dark:text-gray-500">
+                Showing all 10 major dining hubs across India
+              </span>
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              {[
+                "Kolkata",
+                "New Delhi",
+                "Mumbai",
+                "Bengaluru",
+                "Hyderabad",
+                "Jaipur",
+                "Goa",
+                "Chennai",
+                "Chandigarh",
+                "Gurugram",
+              ].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setSelectedCity(c)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer border bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-red-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50/50 dark:hover:bg-red-950/30"
+                >
+                  📍 {c}
+                </button>
               ))}
             </div>
-          </section>
+          </div>
         )}
 
         {/* Filters Bar */}
@@ -244,6 +408,21 @@ export default function Home() {
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Filters
               </span>
+
+              {/* Active Curated Collection Filter Chip */}
+              {selectedCollection && currentCollectionObj && (
+                <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white shadow-xs">
+                  <span>Curated: {currentCollectionObj.title}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCollection(null)}
+                    className="ml-1 p-0.5 hover:bg-red-700 rounded-full cursor-pointer"
+                    title="Remove collection filter"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
 
               {/* Rating Filter Chip */}
               <button
@@ -284,16 +463,14 @@ export default function Home() {
                 <span>Seats Free Now</span>
               </button>
 
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer flex items-center gap-1"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  Reset all
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer flex items-center gap-1"
+              >
+                <X className="w-3.5 h-3.5" />
+                Reset filters
+              </button>
             </div>
 
             {/* Sorting Dropdown */}
@@ -319,10 +496,20 @@ export default function Home() {
               <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
                 {searchQuery
                   ? `Search results for "${searchQuery}"`
-                  : `Best ${activeCategory} in ${selectedCity}`}
+                  : selectedCollection
+                  ? `Curated: ${currentCollectionObj?.title} in ${
+                      selectedCity === "All Cities" ? "All Cities" : selectedCity
+                    }`
+                  : `All Restaurants in ${
+                      selectedCity === "All Cities" ? "All Cities" : selectedCity
+                    }${
+                      activeCategory !== "All" ? ` (${activeCategory})` : ""
+                    }`}
               </h2>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-medium">
-                Showing {filteredRestaurants.length} verified restaurants with live table booking
+                {selectedCollection
+                  ? `Showing ${filteredRestaurants.length} handpicked restaurants matching "${currentCollectionObj?.subtitle}"`
+                  : `Showing all ${filteredRestaurants.length} verified restaurants with live table booking`}
               </p>
             </div>
           </div>

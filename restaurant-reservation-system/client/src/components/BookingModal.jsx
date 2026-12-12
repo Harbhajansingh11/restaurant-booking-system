@@ -79,6 +79,17 @@ export default function BookingModal({
       });
   }, [restaurant?._id, isOpen]);
 
+  // Close on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && isOpen) {
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   if (!isOpen || !restaurant) return null;
 
   const handleBookingSubmit = async (e) => {
@@ -122,13 +133,16 @@ export default function BookingModal({
   const suitableTables = tables.filter((t) => t.capacity >= numberOfGuests);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={handleClose}
+    >
       <div
-        className="relative w-full max-w-xl bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-800 my-8 transition-colors duration-200"
+        className="relative w-full max-w-xl bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-800 max-h-[90vh] flex flex-col my-auto transition-colors duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Restaurant Mini-Card */}
-        <div className="bg-gradient-to-r from-red-600 to-rose-600 p-5 text-white relative">
+        <div className="bg-gradient-to-r from-red-600 to-rose-600 p-5 text-white relative shrink-0">
           <button
             type="button"
             onClick={handleClose}
@@ -145,15 +159,17 @@ export default function BookingModal({
 
           <h2 className="text-2xl font-bold">{restaurant.name}</h2>
 
-          <div className="flex items-center gap-2 mt-1 text-xs text-white/90">
-            <MapPin className="w-3.5 h-3.5 shrink-0" />
+          <div className="flex items-center gap-2 mt-1 text-xs text-white/95">
+            <MapPin className="w-3.5 h-3.5 text-red-200 shrink-0" />
+            <span className="font-bold text-white">{restaurant.city}</span>
+            <span className="text-red-200">•</span>
             <span className="truncate">{restaurant.location}</span>
           </div>
         </div>
 
         {confirmedBooking ? (
           /* Confirmation Success Screen */
-          <div className="p-8 text-center flex flex-col items-center">
+          <div className="p-8 text-center flex flex-col items-center overflow-y-auto flex-1">
             <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 animate-bounce">
               <CheckCircle2 className="w-10 h-10" />
             </div>
@@ -189,6 +205,13 @@ export default function BookingModal({
                 <span className="text-gray-500 dark:text-gray-400 font-medium">Guests</span>
                 <span className="font-semibold text-gray-900 dark:text-white">
                   {confirmedBooking.numberOfGuests} Guests
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-gray-500 dark:text-gray-400 font-medium">Location</span>
+                <span className="font-semibold text-gray-900 dark:text-white truncate max-w-[220px]">
+                  {restaurant.city} ({restaurant.location})
                 </span>
               </div>
 
@@ -231,7 +254,7 @@ export default function BookingModal({
           </div>
         ) : (
           /* Interactive Booking Form */
-          <form onSubmit={handleBookingSubmit} className="p-6 space-y-6">
+          <form onSubmit={handleBookingSubmit} className="p-6 space-y-6 overflow-y-auto flex-1">
             {errorMsg && (
               <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 rounded-xl text-xs flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

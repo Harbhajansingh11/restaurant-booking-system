@@ -68,8 +68,14 @@ export default function RestaurantCard({
         {/* Gradient Overlay for badges readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 pointer-events-none" />
 
-        {/* Offer / Featured Tag */}
+        {/* Offer / Featured Tag / City Badge */}
         <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">
+          {restaurant.city && (
+            <span className="inline-flex items-center gap-1 bg-black/65 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-0.5 rounded-lg border border-white/20 shadow-xs w-max">
+              <MapPin className="w-3 h-3 text-red-400 shrink-0" />
+              <span>{restaurant.city}</span>
+            </span>
+          )}
           {restaurant.offer && (
             <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-md uppercase tracking-wider">
               <Sparkles className="w-3 h-3" />
@@ -174,10 +180,20 @@ export default function RestaurantCard({
             </p>
           </div>
 
-          {/* Location */}
-          <div className="mt-2 flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-            <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-            <span className="truncate">{restaurant.location}</span>
+          {/* Location with City & Area */}
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+            <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
+            <span className="font-bold text-gray-900 dark:text-white shrink-0">
+              {restaurant.city}
+            </span>
+            {restaurant.location && (
+              <>
+                <span className="text-gray-300 dark:text-gray-600 font-bold">•</span>
+                <span className="truncate text-gray-500 dark:text-gray-400 font-medium">
+                  {restaurant.location}
+                </span>
+              </>
+            )}
           </div>
         </div>
 

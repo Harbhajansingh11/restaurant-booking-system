@@ -1,7 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import BookingModal from "../components/BookingModal";
 import { tableService, restaurantService } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import {
   Armchair,
   Users,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 
 export default function Tables() {
+  const { user } = useAuth();
   const [tables, setTables] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -244,6 +247,31 @@ export default function Tables() {
   };
 
   const isBar = (loc) => loc?.toLowerCase().includes("bar");
+
+  if (!user || user.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-[#f8f9fa] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col">
+        <Navbar />
+        <main className="flex-1 max-w-md mx-auto px-4 py-24 text-center flex flex-col items-center justify-center">
+          <div className="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4 shadow-xs">
+            <ShieldAlert className="w-8 h-8" />
+          </div>
+          <h1 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white">
+            Admin Access Required
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
+            Table management, seating floor plans, and table status controls are only accessible to restaurant administrators.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-md shadow-red-600/20 transition cursor-pointer"
+          >
+            Back to Home
+          </Link>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col transition-colors duration-200">

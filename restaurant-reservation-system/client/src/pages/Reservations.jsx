@@ -267,10 +267,18 @@ export default function Reservations() {
                         </span>
                       </div>
 
-                      {restaurant?.location && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                          <span className="truncate">{restaurant.location}</span>
+                      {(restaurant?.location || restaurant?.city) && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5 font-medium">
+                          <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                          {restaurant.city && (
+                            <span className="font-bold text-gray-800 dark:text-gray-200">
+                              {restaurant.city}
+                            </span>
+                          )}
+                          {restaurant.city && restaurant.location && <span>•</span>}
+                          {restaurant.location && (
+                            <span className="truncate">{restaurant.location}</span>
+                          )}
                         </p>
                       )}
 

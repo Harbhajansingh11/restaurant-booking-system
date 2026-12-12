@@ -26,21 +26,13 @@ export default function NotFound() {
           The page you are looking for might have been removed, moved, or is temporarily reserved by another diner.
         </p>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="mt-8 flex items-center justify-center">
           <Link
             to="/"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-md shadow-red-600/20 transition cursor-pointer"
           >
             <Home className="w-4 h-4" />
             <span>Back to Home</span>
-          </Link>
-
-          <Link
-            to="/tables"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 text-xs font-bold rounded-xl transition cursor-pointer"
-          >
-            <LayoutGrid className="w-4 h-4 text-red-500" />
-            <span>Explore Tables</span>
           </Link>
         </div>
       </div>
