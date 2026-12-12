@@ -54,8 +54,29 @@ export default function Home() {
   }, [selectedCity]);
 
   useEffect(() => {
-    fetchRestaurants();
-  }, [fetchRestaurants]);
+    let cancelled = false;
+    const cityParam = selectedCity === "All Cities" ? "All" : selectedCity;
+
+    restaurantService
+      .getAll({ city: cityParam })
+      .then((res) => {
+        if (!cancelled && res.data?.restaurants) {
+          setRestaurants(res.data.restaurants);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching restaurants:", err);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCity]);
 
   // Curated collections with intelligent matching across all cities and categories
   const collections = useMemo(

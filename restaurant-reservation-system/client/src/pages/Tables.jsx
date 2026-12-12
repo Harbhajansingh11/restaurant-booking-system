@@ -65,11 +65,12 @@ export default function Tables() {
         }
         if (restRes.data?.restaurants) {
           setRestaurants(restRes.data.restaurants);
-          if (!newTableData.restaurant && restRes.data.restaurants.length > 0) {
-            setNewTableData((prev) => ({
-              ...prev,
-              restaurant: restRes.data.restaurants[0]._id,
-            }));
+          if (restRes.data.restaurants.length > 0) {
+            setNewTableData((prev) =>
+              prev.restaurant
+                ? prev
+                : { ...prev, restaurant: restRes.data.restaurants[0]._id }
+            );
           }
         }
       })
@@ -82,7 +83,36 @@ export default function Tables() {
   };
 
   useEffect(() => {
-    fetchTablesAndRestaurants();
+    let cancelled = false;
+    Promise.all([tableService.getAll(), restaurantService.getAll()])
+      .then(([tablesRes, restRes]) => {
+        if (cancelled) return;
+        if (tablesRes.data?.tables) {
+          setTables(tablesRes.data.tables);
+        }
+        if (restRes.data?.restaurants) {
+          setRestaurants(restRes.data.restaurants);
+          if (restRes.data.restaurants.length > 0) {
+            setNewTableData((prev) =>
+              prev.restaurant
+                ? prev
+                : { ...prev, restaurant: restRes.data.restaurants[0]._id }
+            );
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching tables & restaurants:", err);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Handle changing table state/status (Available, Reserved, Occupied, Maintenance)

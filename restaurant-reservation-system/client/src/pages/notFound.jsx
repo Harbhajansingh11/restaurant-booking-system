@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { UtensilsCrossed, Home, LayoutGrid } from "lucide-react";
+import { UtensilsCrossed, Home } from "lucide-react";
 import ThemeToggle from "../components/ThemeToggle";
 
 export default function NotFound() {

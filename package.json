@@ -7,8 +7,5 @@
     "server": "npm --prefix restaurant-reservation-system/server run dev",
     "build": "npm --prefix restaurant-reservation-system/client run build",
     "start": "npm --prefix restaurant-reservation-system/server start"
-  },
-  "dependencies": {
-    "react-router-dom": "^7.18.1"
   }
 }

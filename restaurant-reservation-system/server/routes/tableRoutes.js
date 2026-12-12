@@ -6,22 +6,17 @@ import {
   updateTable,
   deleteTable,
 } from "../controllers/tableController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 // Get all tables (supports ?restaurant=...&location=...&status=...)
 router.get("/", getTables);
 
-// Create a new table
-router.post("/", createTable);
-
-// Quick update table status (state)
-router.patch("/:id/status", updateTableStatus);
-
-// Full update a table
-router.put("/:id", updateTable);
-
-// Delete a table
-router.delete("/:id", deleteTable);
+// Protected table management routes
+router.post("/", authMiddleware, createTable);
+router.patch("/:id/status", authMiddleware, updateTableStatus);
+router.put("/:id", authMiddleware, updateTable);
+router.delete("/:id", authMiddleware, deleteTable);
 
 export default router;

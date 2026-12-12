@@ -19,6 +19,20 @@ export const createReservation = async (req, res) => {
       });
     }
 
+    const requestedTime = new Date(reservationDate);
+    if (Number.isNaN(requestedTime.getTime())) {
+      return res.status(400).json({
+        message: "Invalid reservation date",
+      });
+    }
+
+    const guestCount = Number(numberOfGuests);
+    if (!Number.isFinite(guestCount) || guestCount < 1) {
+      return res.status(400).json({
+        message: "Number of guests must be at least 1",
+      });
+    }
+
     let selectedTable = null;
 
     if (table) {
@@ -29,8 +43,14 @@ export const createReservation = async (req, res) => {
         });
       }
 
+      if (selectedTable.status === "Maintenance") {
+        return res.status(400).json({
+          message: "This table is currently under maintenance",
+        });
+      }
+
       // Check table capacity
-      if (numberOfGuests > selectedTable.capacity) {
+      if (guestCount > selectedTable.capacity) {
         return res.status(400).json({
           message: `This table can accommodate only ${selectedTable.capacity} guests`,
         });
@@ -39,19 +59,24 @@ export const createReservation = async (req, res) => {
       // Auto-assign first available table that fits the guest count
       selectedTable = await Table.findOne({
         restaurant,
-        capacity: { $gte: Number(numberOfGuests) },
+        capacity: { $gte: guestCount },
         status: "Available",
       }).sort({ capacity: 1 });
 
       if (!selectedTable) {
-        // Fallback to any table in restaurant
-        selectedTable = await Table.findOne({ restaurant });
+        // Fallback to any non-maintenance table in restaurant that fits the guest count
+        selectedTable = await Table.findOne({
+          restaurant,
+          capacity: { $gte: guestCount },
+          status: { $ne: "Maintenance" },
+        }).sort({ capacity: 1 });
       }
     } else {
-      // Fallback to any available table
+      // Fallback to any non-maintenance table that fits the guest count
       selectedTable = await Table.findOne({
-        capacity: { $gte: Number(numberOfGuests) },
-      });
+        capacity: { $gte: guestCount },
+        status: { $ne: "Maintenance" },
+      }).sort({ capacity: 1 });
     }
 
     if (!selectedTable) {
@@ -60,16 +85,20 @@ export const createReservation = async (req, res) => {
       });
     }
 
-    // Check if table is already reserved for the same time
+    // Check if table is already reserved within a 90-minute window
+    const ninetyMinutesMs = 90 * 60 * 1000;
+    const windowStart = new Date(requestedTime.getTime() - ninetyMinutesMs);
+    const windowEnd = new Date(requestedTime.getTime() + ninetyMinutesMs);
+
     const existingReservation = await Reservation.findOne({
       table: selectedTable._id,
-      reservationDate: new Date(reservationDate),
+      reservationDate: { $gte: windowStart, $lte: windowEnd },
       status: { $ne: "Cancelled" },
     });
 
     if (existingReservation) {
       return res.status(400).json({
-        message: "This table is already reserved for this time slot",
+        message: "This table is already reserved around this time slot",
       });
     }
 

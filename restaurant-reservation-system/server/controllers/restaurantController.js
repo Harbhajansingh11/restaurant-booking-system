@@ -78,10 +78,10 @@ export const getRestaurants = async (req, res) => {
 
     const enrichedRestaurants = restaurants.map((r) => {
       const stats = tableMap[r._id.toString()] || {
-        totalTables: 6,
-        availableTables: 4,
-        totalSeats: 26,
-        availableSeats: 18,
+        totalTables: 0,
+        availableTables: 0,
+        totalSeats: 0,
+        availableSeats: 0,
       };
       return {
         ...r.toObject(),

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   X,
@@ -8,7 +8,6 @@ import {
   MapPin,
   AlertCircle,
   ChevronRight,
-  Armchair,
 } from "lucide-react";
 import { restaurantService, reservationService } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -57,11 +56,11 @@ export default function BookingModal({
     { label: "09:30 PM", value: "21:30" },
   ];
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setErrorMsg("");
     setConfirmedBooking(null);
     onClose();
-  };
+  }, [onClose]);
 
   // Fetch tables for the restaurant
   useEffect(() => {
@@ -88,7 +87,7 @@ export default function BookingModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   if (!isOpen || !restaurant) return null;
 

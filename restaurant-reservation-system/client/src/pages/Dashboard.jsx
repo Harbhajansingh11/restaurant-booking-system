@@ -4,11 +4,9 @@ import Navbar from "../components/Navbar";
 import {
   CalendarDays,
   Clock,
-  Users,
   Armchair,
   Sparkles,
   CheckCircle2,
-  XCircle,
   AlertCircle,
   UtensilsCrossed,
   LayoutGrid,
