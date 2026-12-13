@@ -4,7 +4,6 @@ import Navbar from "../components/Navbar";
 import {
   CalendarDays,
   Clock,
-  Armchair,
   Sparkles,
   CheckCircle2,
   AlertCircle,
@@ -143,11 +142,11 @@ export default function Dashboard() {
 
   const filteredTables = selectedRestaurant
     ? tables.filter(
-        (t) =>
-          !t.restaurant ||
-          t.restaurant === selectedRestaurant ||
-          t.restaurant?._id === selectedRestaurant
-      )
+      (t) =>
+        !t.restaurant ||
+        t.restaurant === selectedRestaurant ||
+        t.restaurant?._id === selectedRestaurant
+    )
     : tables;
 
   if (loading) {
@@ -208,11 +207,10 @@ export default function Dashboard() {
         {/* Feedback Alert */}
         {feedback.message && (
           <div
-            className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
-              feedback.type === "success"
+            className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${feedback.type === "success"
                 ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300"
                 : "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-300"
-            }`}
+              }`}
           >
             {feedback.type === "success" ? (
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -224,7 +222,7 @@ export default function Dashboard() {
         )}
 
         {/* Stat Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -255,7 +253,7 @@ export default function Dashboard() {
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Confirmed tables waiting</p>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs">
+          {/* <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Partner Restaurants
@@ -268,22 +266,7 @@ export default function Dashboard() {
               {restaurants.length}
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Curated dining spots</p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                Tables Tracked
-              </span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <Armchair className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-3xl font-black text-gray-900 dark:text-white mt-3">
-              {tables.length}
-            </p>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Live restaurant tables</p>
-          </div>
+          </div> */}
         </div>
 
         {/* Quick Table Booking Panel */}
@@ -466,11 +449,10 @@ export default function Dashboard() {
                         </td>
                         <td className="py-3.5">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                              isCancelled
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${isCancelled
                                 ? "bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300"
                                 : "bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300"
-                            }`}
+                              }`}
                           >
                             {res.status}
                           </span>
