@@ -343,8 +343,8 @@ const initialRestaurants = [
         offer: "Priority Entry with Advance Table Reservation",
         features: ["Live DJ", "Dance Floor", "Full Bar", "Late Night Venue"],
         images: [
-          "https://images.unsplash.com/photo-1571266028243-d220c9c3b4e8?auto=format&fit=crop&w=1200&q=80",
-          "https://images.unsplash.com/photo-1566737236500-c8ac43014a8e?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=1200&q=80",
           "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
           "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
         ],
@@ -1296,6 +1296,20 @@ export const seedRestaurantsAndTables = async () => {
       if (!existing) {
         await Restaurant.create(restData);
         newlyAddedCount++;
+      } else if (restData.name === "The Myx") {
+        const replacements = {
+          "https://images.unsplash.com/photo-1571266028243-d220c9c3b4e8?auto=format&fit=crop&w=1200&q=80":
+            restData.images[0],
+          "https://images.unsplash.com/photo-1566737236500-c8ac43014a8e?auto=format&fit=crop&w=1200&q=80":
+            restData.images[1],
+        };
+        const updatedImages = existing.images.map(
+          (image) => replacements[image] || image
+        );
+        if (updatedImages.some((image, index) => image !== existing.images[index])) {
+          existing.images = updatedImages;
+          await existing.save();
+        }
       }
     }
     if (newlyAddedCount > 0) {
